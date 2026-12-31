@@ -5,6 +5,7 @@
 # acceptance/contract envelope tests.
 *.go text eol=lf
 cli/acceptance/testdata/**/*.json text eol=lf
+licenses/sources/modules.tsv text eol=lf
 docs/swagger.json text eol=lf linguist-generated=true
 docs/swagger.yaml text eol=lf linguist-generated=true
 
