@@ -206,21 +206,6 @@ jobs:
         run: |
           export EDITION=lite
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
-
-          go clean -modcache || true
-          export GOSUMDB="sum.golang.org"
-          unset GOFLAGS
-          rm -f go.sum
-          if [ -f cmd/desktop/go.sum ]; then
-            rm -f cmd/desktop/go.sum
-          fi
-          go mod tidy
-          go mod download
-          go mod verify
-          if [ -f cmd/desktop/go.mod ]; then
-            (cd cmd/desktop && go mod tidy && go mod download && go mod verify)
-          fi
-
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
