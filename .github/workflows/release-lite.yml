@@ -206,6 +206,12 @@ jobs:
         run: |
           export EDITION=lite
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
+
+          go clean -modcache || true
+          export GOPROXY="https://proxy.golang.org,https://goproxy.cn,direct"
+          export GOSUMDB="sum.golang.org"
+          export GOFLAGS="-mod=readonly"
+
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
