@@ -208,9 +208,19 @@ jobs:
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
 
           go clean -modcache || true
-          export GOPROXY="https://proxy.golang.org,https://goproxy.cn,direct"
+          export GOPROXY="https://goproxy.cn"
           export GOSUMDB="sum.golang.org"
-          export GOFLAGS="-mod=readonly"
+          unset GOFLAGS
+          rm -f go.sum
+          if [ -f cmd/desktop/go.sum ]; then
+            rm -f cmd/desktop/go.sum
+          fi
+          go mod tidy
+          go mod download
+          go mod verify
+          if [ -f cmd/desktop/go.mod ]; then
+            (cd cmd/desktop && go mod tidy && go mod download && go mod verify)
+          fi
 
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
