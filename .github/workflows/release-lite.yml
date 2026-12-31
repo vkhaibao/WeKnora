@@ -208,7 +208,6 @@ jobs:
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
 
           go clean -modcache || true
-          export GOPROXY="https://goproxy.cn"
           export GOSUMDB="sum.golang.org"
           unset GOFLAGS
           rm -f go.sum
