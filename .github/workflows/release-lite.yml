@@ -172,7 +172,8 @@ jobs:
           mkdir -p .sqlite-dev
           curl -fsSL -o sqlite-amalgamation.zip \
             https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip
-          unzip -q -o sqlite-amalgamation.zip -d .sqlite-dev
+          powershell -NoProfile -NonInteractive -Command \
+            "Expand-Archive -Path 'sqlite-amalgamation.zip' -DestinationPath '.sqlite-dev' -Force"
           SQLITE_INC_DIR=$(find .sqlite-dev -maxdepth 1 -type d -name "sqlite-amalgamation-*" | head -1)
           SQLITE_INC_ABS="$(cd "${SQLITE_INC_DIR}" && pwd)"
           SQLITE_INC_WIN=$(cygpath -m "${SQLITE_INC_ABS}")
