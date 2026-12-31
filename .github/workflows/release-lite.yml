@@ -165,7 +165,20 @@ jobs:
       - name: Install NSIS (Windows)
         if: runner.os == 'Windows'
         run: choco install nsis -y
-
+      - name: Setup SQLite dev headers (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p .sqlite-dev
+          curl -fsSL -o sqlite-amalgamation.zip \
+            https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip
+          unzip -q -o sqlite-amalgamation.zip -d .sqlite-dev
+          SQLITE_INC_DIR=$(find .sqlite-dev -maxdepth 1 -type d -name "sqlite-amalgamation-*" | head -1)
+          SQLITE_INC_ABS="$(cd "${SQLITE_INC_DIR}" && pwd)"
+          SQLITE_INC_WIN=$(cygpath -m "${SQLITE_INC_ABS}")
+          echo "SQLITE_INCLUDE_DIR=${SQLITE_INC_WIN}" >> "$GITHUB_ENV"
+          echo "SQLite headers at: ${SQLITE_INC_WIN}"
+          ls -la "${SQLITE_INC_WIN}"
       - name: Resolve version
         id: ver
         shell: bash
@@ -182,7 +195,7 @@ jobs:
         shell: bash
         run: |
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
-          export CGO_CFLAGS="-Wno-deprecated-declarations"
+          export CGO_CFLAGS="-Wno-deprecated-declarations -I${SQLITE_INCLUDE_DIR}"
           cd cmd/desktop
           go build -p 1 -buildvcs=false -tags "desktop,sqlite_fts5,production" -o _prebuild_tmp.exe . || true
           rm -f _prebuild_tmp.exe
@@ -195,7 +208,9 @@ jobs:
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
-
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            export CGO_CFLAGS="${CGO_CFLAGS} -I${SQLITE_INCLUDE_DIR}"
+          fi
           BUILD_TAGS="sqlite_fts5"
           NSIS_FLAG=""
 
